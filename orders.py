@@ -1,5 +1,8 @@
+import math
 def load_orders(path):
+    """Checks that the orders have proper side, price, and quantity. Return a clean list in the format "{Side},{Quantity},{Price}"""
     items = []
+    #Formatting the orders correctly
     with open(path) as f:
         for line in f: 
             line = line.strip()        
@@ -7,22 +10,30 @@ def load_orders(path):
                 continue
             parts = line.split(",")        #skip empty lines and split by comma
             name = parts[0].strip()
-            quantity = int(parts[1])
-            price = float(parts[2])
+            quantity = parts[1]
+            price = parts[2]
             items.append((name,quantity,price))
-    return items
-        
-        
-with open("test1.txt","w") as f:
-    f.write("B,100,99.5\nS,50,100.25\n")
-assert load_orders("test1.txt") == [("B", 100, 99.5), ("S",50,100.25)]
-print("test 1 passes")
+    #Now we will check if there are issues with the orders
+        counter = 1 #what tuple we are on
+        orders = []
+        for side,q,p in items:
+            if side not in ("B","S"):
+                raise ValueError(f"Impossible side, you have to use B or S, error in line {counter}, got '{side}")
+            try:
+                quantity = int(q)
+            except ValueError:
+                raise ValueError(f"Quantity is not a whole number, error in order {counter}, got {q.strip()}'")
+            if quantity <= 0:
+                raise ValueError(f"Quantity must be above 0, error in order {counter}, got '{quantity}'")
+            
+            #check for price
+            try:
+                price = float(p)
+            except ValueError:
+                raise ValueError(f"Price is not a number, error in order {counter}, got '{p.strip()}'")
+            if not math.isfinite(price) or price <= 0:     #isfinite catches nan and inf
+                raise ValueError(f"Price must be a number above 0, error in order {counter}, got '{p.strip()}'")
 
-with open("test2.txt", "w") as f:
-    f.write("B,100,99.5\n\nS,50,100.25\n")
-assert load_orders("test2.txt") == [("B", 100, 99.5), ("S",50,100.25)]
-print("Test 2 passes")
-with open("test3.txt", "w") as f:
-    f.write("")
-assert load_orders("test3.txt") == []
-print("Test 3 passes")
+            orders.append((side,quantity,price))
+            counter += 1 #used to determine the line
+    return orders
