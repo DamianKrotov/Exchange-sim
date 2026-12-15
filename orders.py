@@ -1,4 +1,16 @@
 import math
+
+#Order class
+class Order:
+    def __init__(self,order_id,arrival_number, side, qty, price):
+        self.order_id = order_id
+        self.side = side
+        self.qty = qty
+        self.price = price
+        self.arrival_number = arrival_number
+    def __str__(self):
+        return f"Order {self.order_id} of the arrival {self.arrival_number}: {self.side} {self.qty} @ {self.price}"
+
 def load_orders(path):
     """Checks that the orders have proper side, price, and quantity. Return a clean list in the format "{Side},{Quantity},{Price}"""
     items = []
@@ -34,6 +46,6 @@ def load_orders(path):
             if not math.isfinite(price) or price <= 0:     #isfinite catches nan and inf
                 raise ValueError(f"Price must be a number above 0, error in order {counter}, got '{p.strip()}'")
 
-            orders.append((side,quantity,price))
+            orders.append(Order(counter, counter, side,quantity,price)) #keeps track of order ID as well
             counter += 1 #used to determine the line
     return orders
